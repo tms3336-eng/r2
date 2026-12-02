@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="استوديو المونتاج" />
+  <title>استوديو المونتاج المحلي</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #151921;
+      --panel-2: #1e2430;
+      --accent: #00d2ff;
+      --accent-2: #7b61ff;
+      --danger: #ff4d6d;
+      --text: #f3f6fa;
+      --muted: #8b95a5;
+      --border: #273040;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", Tahoma, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* الشريط العلوي */
+    header {
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 10px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(0, 210, 255, 0.3);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ratio-select {
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-export {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05080d;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.5;
+    }
+
+    /* منطقة المعاينة */
+    .preview-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      position: relative;
+      background: radial-gradient(circle at center, #131822 0%, #090b0e 100%);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 44dvh;
+      touch-action: none;
+    }
+
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      background: rgba(11, 13, 16, 0.85);
+    }
+
+    .empty-hint button {
+      background: var(--accent);
+      color: #05080d;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    /* شريط التحكم بالتشغيل */
+    .transport-bar {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 86px;
+    }
+
+    .transport-btns {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      border: 1px solid var(--border);
+    }
+
+    .icon-btn.play {
+      background: var(--text);
+      color: var(--bg);
+      width: 40px;
+      height: 40px;
+      font-weight: bold;
+    }
+
+    /* الخط الزمني */
+    .timeline-area {
+      background: #0f131a;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      max-height: 23dvh;
+      overflow-y: auto;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 5px;
+      background: var(--panel-2);
+      border-radius: 5px;
+    }
+
+    .tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .track-label {
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 54px;
+      flex-shrink: 0;
+    }
+
+    .clip-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .clip-pill.active {
+      border-color: var(--accent);
+      background: rgba(0, 210, 255, 0.14);
+    }
+
+    /* لوحة الأدوات المنبثقة السفلية */
+    .drawer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      max-height: 30dvh;
+      overflow-y: auto;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .close-drawer {
+      background: var(--panel-2);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .control-item {
+      background: var(--panel-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .control-item input[type="text"],
+    .control-item select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 13px;
+      user-select: text;
+    }
+
+    .action-chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .action-chip.danger {
+      color: var(--danger);
+      border-color: rgba(255, 77, 109, 0.35);
+    }
+
+    /* شريط الأدوات السفلي الثابت */
+    nav.bottom-toolbar {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      display: flex;
+      justify-content: space-around;
+      gap: 4px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .tool-tab {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      min-width: 58px;
+    }
+
+    .tool-tab.active {
+      color: var(--accent);
+      background: rgba(0, 210, 255, 0.1);
+    }
+
+    .tool-tab span.ico {
+      font-size: 18px;
+    }
+
+    /* شاشة التصدير */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--panel-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header>
+    <div class="brand">
+      <span>🎬 استوديو</span>
+      <span class="badge">محلي 100%</span>
+    </div>
+    <div class="top-actions">
+      <select id="aspectSelect" class="ratio-select" title="مقاس الفيديو">
+        <option value="9:16">9:16 ريلز</option>
+        <option value="16:9">16:9 يوتيوب</option>
+        <option value="1:1">1:1 مربع</option>
+      </select>
+      <button id="exportBtn" class="btn-export">تصدير</button>
+    </div>
+  </header>
+
+  <!-- منطقة المعاينة -->
+  <main class="preview-stage">
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="previewCanvas" width="720" height="1280"></canvas>
+      <div class="empty-hint" id="emptyHint">
+        <div style="font-size: 32px;">📱</div>
+        <div style="font-size: 14px; font-weight: 700;">ابدأ بإضافة فيديو أو صورة من جهازك</div>
+        <div style="font-size: 12px; color: var(--muted);">تُعالج الملفات داخل ذاكرة جهازك فقط وتُحذف فور إغلاق الصفحة</div>
+        <button onclick="document.getElementById('videoInput').click()">+ استيراد فيديو / صورة</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- أزرار التشغيل -->
+  <div class="transport-bar">
+    <div class="time-readout" id="timeDisplay">00:00 / 00:00</div>
+    <div class="transport-btns">
+      <button class="icon-btn" id="splitBtn" title="تقسيم المقطع عند المؤشر">✂️</button>
+      <button class="icon-btn play" id="playPauseBtn" title="تشغيل / إيقاف">▶</button>
+      <button class="icon-btn" id="muteVideoBtn" title="كتم صوت الفيديو الأصلي">🔊</button>
+    </div>
+    <div style="font-size: 11px; color: var(--muted);" id="activeClipInfo">لا يوجد مقطع</div>
+  </div>
+
+  <!-- الخط الزمني -->
+  <section class="timeline-area">
+    <div class="scrubber-row">
+      <input type="range" id="timelineScrubber" min="0" max="100" step="0.05" value="0" />
+    </div>
+    <div class="tracks-list">
+      <div class="track-row" id="videoTrackRow">
+        <span class="track-label">🎞️ فيديو</span>
+      </div>
+      <div class="track-row" id="overlayTrackRow">
+        <span class="track-label">🏷️ طبقات</span>
+      </div>
+      <div class="track-row" id="audioTrackRow">
+        <span class="track-label">🎵 صوت</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأدراج السفلية للأدوات -->
+  <!-- 1. درج الاستيراد والأصول -->
+  <section class="drawer" id="drawer-assets">
+    <div class="drawer-header">
+      <span>استيراد أصول من جهازك</span>
+      <button class="close-drawer" onclick="closeDrawers()">إغلاق</button>
+    </div>
+    <div class="control-grid">
+      <button class="action-chip" onclick="document.getElementById('videoInput').click()">🎞️ فيديو أو صورة</button>
+      <button class="action-chip" onclick="document.getElementById('audioInput').click()">🎵 ملف صوتي (MP3/WAV)</button>
+      <button class="action-chip" onclick="document.getElementById('stickerInput').click()">🖼️ ستيكر / شعار PNG</button>
+      <button class="action-chip" onclick="document.getElementById('fontInput').click()">🔤 استيراد خط (TTF/OTF)</button>
+    </div>
+  </section>
+
+  <!-- 2. درج تعديل المقطع -->
+  <section class="drawer" id="drawer-edit">
+    <div class="drawer-header">
+      <span>تعديل المقطع المحدد</span>
+      <button class="close-drawer" onclick="closeDrawers()">إغلاق</button>
+    </div>
+    <div class="control-grid">
+      <div class="control-item">
+        <label>السرعة: <span id="speedVal">1.0x</span></label>
+        <input type="range" id="speedRange" min="0.25" max="3" step="0.25" value="1" />
+      </div>
+      <div class="control-item">
+        <label>صوت المقطع: <span id="clipVolVal">100%</span></label>
+        <input type="range" id="clipVolRange" min="0" max="1" step="0.05" value="1" />
+      </div>
+      <button class="action-chip" id="rotateBtn">🔄 تدوير 90°</button>
+      <button class="action-chip" id="flipBtn">↔️ قلب أفقي</button>
+      <button class="action-chip" id="trimStartBtn">⏮️ قص البداية هنا</button>
+      <button class="action-chip" id="trimEndBtn">⏭️ قص النهاية هنا</button>
+      <button class="action-chip danger" id="deleteClipBtn" style="grid-column: span 2;">🗑️ حذف المقطع المحدد</button>
+    </div>
+  </section>
+
+  <!-- 3. درج النصوص والترجمة التلقائية -->
+  <section class="drawer" id="drawer-text">
+    <div class="drawer-header">
+      <span>النصوص والترجمة (Captions)</span>
+      <button class="close-drawer" onclick="closeDrawers()">إغلاق</button>
+    </div>
+    <div class="control-grid">
+      <div class="control-item" style="grid-column: span 2;">
+        <input type="text" id="textInput" placeholder="اكتب النص العربي هنا..." />
+      </div>
+      <div class="control-item">
+        <label>الخط (يشمل خطوطك المستوردة)</label>
+        <select id="fontSelect">
+          <option value="sans-serif">الخط الافتراضي</option>
+        </select>
+      </div>
+      <div class="control-item">
+        <label>حجم الخط: <span id="fontSizeVal">46</span></label>
+        <input type="range" id="fontSizeRange" min="20" max="110" value="46" />
+      </div>
+      <div class="control-item">
+        <label>لون النص</label>
+        <input type="color" id="textColorInput" value="#ffffff" style="width:100%; height:30px; border:none; background:none;" />
+      </div>
+      <div class="control-item">
+        <label>خلفية النص</label>
+        <select id="textBgSelect">
+          <option value="rgba(0,0,0,0.65)">داكنة شفافة</option>
+          <option value="transparent">بدون خلفية</option>
+          <option value="#00d2ff">سماوي</option>
+          <option value="#ff4d6d">أحمر</option>
+        </select>
+      </div>
+      <button class="action-chip" id="addTextBtn">+ إضافة النص للمشهد</button>
+      <button class="action-chip" id="autoCaptionBtn">🎙️ ترجمة صوتية فورية</button>
+      <button class="action-chip" onclick="document.getElementById('srtInput').click()" style="grid-column: span 2;">📄 استيراد ملف ترجمة (.SRT)</button>
+    </div>
+  </section>
+
+  <!-- 4. درج الفلاتر والألوان -->
+  <section class="drawer" id="drawer-filters">
+    <div class="drawer-header">
+      <span>تعديل الألوان والفلاتر</span>
+      <button class="close-drawer" onclick="closeDrawers()">إغلاق</button>
+    </div>
+    <div class="control-grid">
+      <div class="control-item">
+        <label>السطوع: <span id="brightVal">100%</span></label>
+        <input type="range" id="brightRange" min="50" max="160" value="100" />
+      </div>
+      <div class="control-item">
+        <label>التباين: <span id="contrastVal">100%</span></label>
+        <input type="range" id="contrastRange" min="50" max="160" value="100" />
+      </div>
+      <div class="control-item">
+        <label>التشبع اللوني: <span id="satVal">100%</span></label>
+        <input type="range" id="satRange" min="0" max="200" value="100" />
+      </div>
+      <div class="control-item">
+        <label>الضبابية (Blur): <span id="blurVal">0px</span></label>
+        <input type="range" id="blurRange" min="0" max="12" value="0" />
+      </div>
+      <button class="action-chip" id="resetFiltersBtn" style="grid-column: span 2;">إعادة ضبط الألوان</button>
+    </div>
+  </section>
+
+  <!-- 5. درج الصوت -->
+  <section class="drawer" id="drawer-audio">
+    <div class="drawer-header">
+      <span>الصوت والموسيقى المحلية</span>
+      <button class="close-drawer" onclick="closeDrawers()">إغلاق</button>
+    </div>
+    <div class="control-grid">
+      <button class="action-chip" onclick="document.getElementById('audioInput').click()">+ استيراد ملف صوتي</button>
+      <button class="action-chip danger" id="removeAudioBtn">🗑️ حذف الصوت المضاف</button>
+      <div class="control-item" style="grid-column: span 2;">
+        <label>مستوى الصوت المضاف: <span id="extAudioVolVal">100%</span></label>
+        <input type="range" id="extAudioVolRange" min="0" max="1" step="0.05" value="1" />
+      </div>
+    </div>
+  </section>
+
+  <!-- شريط الأدوات السفلي -->
+  <nav class="bottom-toolbar">
+    <button class="tool-tab" data-drawer="drawer-assets">
+      <span class="ico">➕</span>
+      <span>استيراد</span>
+    </button>
+    <button class="tool-tab" data-drawer="drawer-edit">
+      <span class="ico">✂️</span>
+      <span>تعديل</span>
+    </button>
+    <button class="tool-tab" data-drawer="drawer-text">
+      <span class="ico">💬</span>
+      <span>نص/ترجمة</span>
+    </button>
+    <button class="tool-tab" data-drawer="drawer-filters">
+      <span class="ico">🎨</span>
+      <span>فلاتر</span>
+    </button>
+    <button class="tool-tab" data-drawer="drawer-audio">
+      <span class="ico">🎵</span>
+      <span>صوت</span>
+    </button>
+  </nav>
+
+  <!-- مدخلات الملفات المخفية -->
+  <input type="file" id="videoInput" accept="video/*,image/*" multiple hidden />
+  <input type="file" id="audioInput" accept="audio/*" hidden />
+  <input type="file" id="stickerInput" accept="image/*" hidden />
+  <input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2" hidden />
+  <input type="file" id="srtInput" accept=".srt,.txt" hidden />
+
+  <!-- نافذة التصدير -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-box">
+      <div style="font-size: 28px;">⏳</div>
+      <div style="font-weight: 700; font-size: 15px;" id="exportStatus">جاري معالجة الفيديو وتصديره...</div>
+      <div class="progress-bar"><div class="progress-fill" id="exportProgress"></div></div>
+      <div style="font-size: 12px; color: var(--muted);">يرجى إبقاء الصفحة مفتوحة حتى يكتمل الحفظ على جهازك</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // حالة المشروع في الذاكرة المؤقتة فقط
+    const state = {
+      clips: [], // { id, type: 'video'|'image', name, url, element, trimStart, trimEnd, duration, speed, volume, rotate, flipH }
+      overlays: [], // { id, type: 'text'|'sticker', text, font, size, color, bg, img, x, y, scale, start, end }
+      extAudio: null, // { name, url, element, volume }
+      selectedClipIndex: -1,
+      selectedOverlayIndex: -1,
+      currentTime: 0,
+      totalDuration: 0,
+      isPlaying: false,
+      videoMuted: false,
+      filters: { brightness: 100, contrast: 100, saturate: 100, blur: 0 },
+      lastFrameTime: 0
+    };
+
+    // ضبط أبعاد الكانفاس
+    const aspectSelect = document.getElementById('aspectSelect');
+    aspectSelect.addEventListener('change', () => {
+      const val = aspectSelect.value;
+      if (val === '9:16') { canvas.width = 720; canvas.height = 1280; }
+      else if (val === '16:9') { canvas.width = 1280; canvas.height = 720; }
+      else { canvas.width = 1080; canvas.height = 1080; }
+      renderFrame();
+    });
+
+    // إدارة الأدراج السفلية
+    document.querySelectorAll('.tool-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.dataset.drawer;
+        const target = document.getElementById(targetId);
+        const isOpen = target.classList.contains('open');
+        closeDrawers();
+        if (!isOpen) {
+          target.classList.add('open');
+          tab.classList.add('active');
+        }
+      });
+    });
+
+    function closeDrawers() {
+      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+    }
+
+    // استيراد فيديو أو صورة
+    document.getElementById('videoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith('video/')) {
+          const vid = document.createElement('video');
+          vid.src = url;
+          vid.playsInline = true;
+          vid.preload = 'auto';
+          await new Promise(res => { vid.onloadedmetadata = res; });
+          state.clips.push({
+            id: crypto.randomUUID(),
+            type: 'video',
+            name: file.name.slice(0, 14),
+            url,
+            element: vid,
+            trimStart: 0,
+            trimEnd: vid.duration,
+            duration: vid.duration,
+            speed: 1,
+            volume: 1,
+            rotate: 0,
+            flipH: false
+          });
+        } else if (file.type.startsWith('image/')) {
+          const img = new Image();
+          img.src = url;
+          await new Promise(res => { img.onload = res; });
+          state.clips.push({
+            id: crypto.randomUUID(),
+            type: 'image',
+            name: file.name.slice(0, 14),
+            url,
+            element: img,
+            trimStart: 0,
+            trimEnd: 4,
+            duration: 4,
+            speed: 1,
+            volume: 0,
+            rotate: 0,
+            flipH: false
+          });
+        }
+      }
+      if (state.clips.length > 0) {
+        document.getElementById('emptyHint').style.display = 'none';
+        if (state.selectedClipIndex === -1) state.selectedClipIndex = 0;
+        recalcTimeline();
+        seekTo(state.currentTime);
+      }
+      e.target.value = '';
+    });
+
+    // استيراد صوت خارجي
+    document.getElementById('audioInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (state.extAudio) URL.revokeObjectURL(state.extAudio.url);
+      const url = URL.createObjectURL(file);
+      const audio = new Audio(url);
+      state.extAudio = { name: file.name.slice(0, 16), url, element: audio, volume: 1 };
+      renderTracks();
+      e.target.value = '';
+    });
+
+    document.getElementById('extAudioVolRange').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      document.getElementById('extAudioVolVal').textContent = Math.round(v * 100) + '%';
+      if (state.extAudio) {
+        state.extAudio.volume = v;
+        state.extAudio.element.volume = v;
+      }
+    });
+
+    document.getElementById('removeAudioBtn').addEventListener('click', () => {
+      if (state.extAudio) {
+        state.extAudio.element.pause();
+        URL.revokeObjectURL(state.extAudio.url);
+        state.extAudio = null;
+        renderTracks();
+      }
+    });
+
+    // استيراد ستيكر / صورة شفافة
+    document.getElementById('stickerInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = url;
+      await new Promise(res => { img.onload = res; });
+      state.overlays.push({
+        id: crypto.randomUUID(),
+        type: 'sticker',
+        name: 'ستيكر',
+        img,
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        scale: 0.35,
+        start: state.currentTime,
+        end: Math.min(state.totalDuration || 10, state.currentTime + 5)
+      });
+      state.selectedOverlayIndex = state.overlays.length - 1;
+      renderTracks();
+      renderFrame();
+      e.target.value = '';
+    });
+
+    // استيراد خط من الجهاز
+    document.getElementById('fontInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fontName = 'CustomFont_' + Date.now();
+      const buffer = await file.arrayBuffer();
+      const fontFace = new FontFace(fontName, buffer);
+      await fontFace.load();
+      document.fonts.add(fontFace);
+      const opt = document.createElement('option');
+      opt.value = fontName;
+      opt.textContent = file.name.replace(/\.[^/.]+$/, '');
+      const select = document.getElementById('fontSelect');
+      select.appendChild(opt);
+      select.value = fontName;
+      alert('تم تحميل الخط وتفعيله بنجاح!');
+      e.target.value = '';
+    });
+
+    // إضافة نص
+    document.getElementById('addTextBtn').addEventListener('click', () => {
+      const txt = document.getElementById('textInput').value.trim();
+      if (!txt) return;
+      state.overlays.push({
+        id: crypto.randomUUID(),
+        type: 'text',
+        name: txt.slice(0, 12),
+        text: txt,
+        font: document.getElementById('fontSelect').value,
+        size: parseInt(document.getElementById('fontSizeRange').value, 10),
+        color: document.getElementById('textColorInput').value,
+        bg: document.getElementById('textBgSelect').value,
+        x: canvas.width / 2,
+        y: canvas.height * 0.78,
+        start: state.currentTime,
+        end: Math.min(state.totalDuration || 10, state.currentTime + 4)
+      });
+      state.selectedOverlayIndex = state.overlays.length - 1;
+      document.getElementById('textInput').value = '';
+      renderTracks();
+      renderFrame();
+    });
+
+    document.getElementById('fontSizeRange').addEventListener('input', (e) => {
+      document.getElementById('fontSizeVal').textContent = e.target.value;
+    });
+
+    // استيراد ملف ترجمة SRT
+    document.getElementById('srtInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const content = await file.text();
+      const blocks = content.trim().split(/\r?\n\r?\n/);
+      blocks.forEach(block => {
+        const lines = block.split(/\r?\n/);
+        if (lines.length >= 3) {
+          const times = lines[1].split(' --> ');
+          if (times.length === 2) {
+            const start = parseSrtTime(times[0]);
+            const end = parseSrtTime(times[1]);
+            const text = lines.slice(2).join(' ');
+            state.overlays.push({
+              id: crypto.randomUUID(),
+              type: 'text',
+              name: text.slice(0, 10),
+              text,
+              font: document.getElementById('fontSelect').value,
+              size: 42,
+              color: '#ffffff',
+              bg: 'rgba(0,0,0,0.7)',
+              x: canvas.width / 2,
+              y: canvas.height * 0.82,
+              start,
+              end
+            });
+          }
+        }
+      });
+      renderTracks();
+      renderFrame();
+      e.target.value = '';
+    });
+
+    function parseSrtTime(str) {
+      const [hms, ms] = str.trim().split(',');
+      const [h, m, s] = hms.split(':').map(Number);
+      return h * 3600 + m * 60 + s + (parseInt(ms || 0, 10) / 1000);
+    }
+
+    // ترجمة صوتية فورية عبر Web Speech API (للمتصفحات الداعمة)
+    document.getElementById('autoCaptionBtn').addEventListener('click', () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert('متصفحك الحالي لا يدعم التعرف الصوتي المباشر؛ يمكنك استيراد ملف .SRT بدلاً من ذلك.');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'ar-SA';
+      rec.interimResults = false;
+      const startT = state.currentTime;
+      alert('تحدث الآن ليتم تحويل كلامك إلى نص على الفيديو...');
+      rec.start();
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        state.overlays.push({
+          id: crypto.randomUUID(),
+          type: 'text',
+          name: transcript.slice(0, 12),
+          text: transcript,
+          font: document.getElementById('fontSelect').value,
+          size: 44,
+          color: '#ffffff',
+          bg: 'rgba(0,0,0,0.72)',
+          x: canvas.width / 2,
+          y: canvas.height * 0.8,
+          start: startT,
+          end: Math.min(state.totalDuration || startT + 4, startT + 4)
+        });
+        renderTracks();
+        renderFrame();
+      };
+    });
+
+    // تحريك النصوص والستيكرات باللمس أو الماوس على شاشة المعاينة
+    let draggingOverlay = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      for (let i = state.overlays.length - 1; i >= 0; i--) {
+        const ov = state.overlays[i];
+        if (state.currentTime >= ov.start && state.currentTime <= ov.end) {
+          if (Math.hypot(cx - ov.x, cy - ov.y) < 140) {
+            state.selectedOverlayIndex = i;
+            draggingOverlay = true;
+            renderTracks();
+            break;
+          }
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!draggingOverlay || state.selectedOverlayIndex < 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const ov = state.overlays[state.selectedOverlayIndex];
+      ov.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      ov.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      renderFrame();
+    });
+
+    window.addEventListener('pointerup', () => { draggingOverlay = false; });
+
+    // حساب إجمالي مدة الخط الزمني
+    function recalcTimeline() {
+      let total = 0;
+      state.clips.forEach(c => {
+        c.effectiveDuration = (c.trimEnd - c.trimStart) / c.speed;
+        c.timelineStart = total;
+        total += c.effectiveDuration;
+      });
+      state.totalDuration = total;
+      const scrubber = document.getElementById('timelineScrubber');
+      scrubber.max = Math.max(total, 0.1);
+      updateTimeReadout();
+      renderTracks();
+    }
+
+    function renderTracks() {
+      const vRow = document.getElementById('videoTrackRow');
+      vRow.innerHTML = '<span class="track-label">🎞️ فيديو</span>';
+      state.clips.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'clip-pill' + (idx === state.selectedClipIndex ? ' active' : '');
+        btn.textContent = `${idx + 1}. ${c.name} (${c.effectiveDuration.toFixed(1)}ث)`;
+        btn.onclick = () => {
+          state.selectedClipIndex = idx;
+          syncEditControls();
+          renderTracks();
+        };
+        vRow.appendChild(btn);
+      });
+
+      const oRow = document.getElementById('overlayTrackRow');
+      oRow.innerHTML = '<span class="track-label">🏷️ طبقات</span>';
+      state.overlays.forEach((ov, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'clip-pill' + (idx === state.selectedOverlayIndex ? ' active' : '');
+        btn.textContent = `${ov.type === 'text' ? '💬' : '🖼️'} ${ov.name}`;
+        btn.onclick = () => {
+          state.selectedOverlayIndex = idx;
+          renderTracks();
+        };
+        btn.ondblclick = () => {
+          state.overlays.splice(idx, 1);
+          state.selectedOverlayIndex = -1;
+          renderTracks();
+          renderFrame();
+        };
+        oRow.appendChild(btn);
+      });
+
+      const aRow = document.getElementById('audioTrackRow');
+      aRow.innerHTML = '<span class="track-label">🎵 صوت</span>';
+      if (state.extAudio) {
+        const btn = document.createElement('span');
+        btn.className = 'clip-pill active';
+        btn.textContent = state.extAudio.name;
+        aRow.appendChild(btn);
+      }
+      syncEditControls();
+    }
+
+    function syncEditControls() {
+      const clip = state.clips[state.selectedClipIndex];
+      const info = document.getElementById('activeClipInfo');
+      if (!clip) {
+        info.textContent = 'لا يوجد مقطع';
+        return;
+      }
+      info.textContent = clip.name;
+      document.getElementById('speedRange').value = clip.speed;
+      document.getElementById('speedVal').textContent = clip.speed + 'x';
+      document.getElementById('clipVolRange').value = clip.volume;
+      document.getElementById('clipVolVal').textContent = Math.round(clip.volume * 100) + '%';
+    }
+
+    // أدوات تعديل المقطع (سرعة، صوت، تدوير، قلب، قص، تقسيم، حذف)
+    document.getElementById('speedRange').addEventListener('input', (e) => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      clip.speed = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = clip.speed + 'x';
+      recalcTimeline();
+    });
+
+    document.getElementById('clipVolRange').addEventListener('input', (e) => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      clip.volume = parseFloat(e.target.value);
+      document.getElementById('clipVolVal').textContent = Math.round(clip.volume * 100) + '%';
+    });
+
+    document.getElementById('rotateBtn').addEventListener('click', () => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      clip.rotate = (clip.rotate + 90) % 360;
+      renderFrame();
+    });
+
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      clip.flipH = !clip.flipH;
+      renderFrame();
+    });
+
+    document.getElementById('trimStartBtn').addEventListener('click', () => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      const localOffset = (state.currentTime - clip.timelineStart) * clip.speed;
+      if (localOffset > 0 && clip.trimStart + localOffset < clip.trimEnd - 0.2) {
+        clip.trimStart += localOffset;
+        recalcTimeline();
+        seekTo(clip.timelineStart);
+      }
+    });
+
+    document.getElementById('trimEndBtn').addEventListener('click', () => {
+      const clip = state.clips[state.selectedClipIndex];
+      if (!clip) return;
+      const localOffset = (state.currentTime - clip.timelineStart) * clip.speed;
+      if (localOffset > 0.2 && clip.trimStart + localOffset < clip.trimEnd) {
+        clip.trimEnd = clip.trimStart + localOffset;
+        recalcTimeline();
+      }
+    });
+
+    document.getElementById('splitBtn').addEventListener('click', () => {
+      const idx = state.clips.findIndex(c => state.currentTime >= c.timelineStart && state.currentTime < c.timelineStart + c.effectiveDuration);
+      if (idx === -1) return;
+      const clip = state.clips[idx];
+      const splitPoint = clip.trimStart + (state.currentTime - clip.timelineStart) * clip.speed;
+      if (splitPoint - clip.trimStart < 0.2 || clip.trimEnd - splitPoint < 0.2) return;
+
+      const secondHalf = { ...clip, id: crypto.randomUUID(), trimStart: splitPoint };
+      if (clip.type === 'video') {
+        const v2 = document.createElement('video');
+        v2.src = clip.url;
+        v2.playsInline = true;
+        secondHalf.element = v2;
+      }
+      clip.trimEnd = splitPoint;
+      state.clips.splice(idx + 1, 0, secondHalf);
+      recalcTimeline();
+    });
+
+    document.getElementById('deleteClipBtn').addEventListener('click', () => {
+      if (state.selectedClipIndex < 0) return;
+      const removed = state.clips.splice(state.selectedClipIndex, 1)[0];
+      if (removed && removed.type === 'video') removed.element.pause();
+      state.selectedClipIndex = state.clips.length > 0 ? 0 : -1;
+      if (state.clips.length === 0) document.getElementById('emptyHint').style.display = 'flex';
+      recalcTimeline();
+      renderFrame();
+    });
+
+    // الفلاتر
+    ['brightRange', 'contrastRange', 'satRange', 'blurRange'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.filters.brightness = document.getElementById('brightRange').value;
+        state.filters.contrast = document.getElementById('contrastRange').value;
+        state.filters.saturate = document.getElementById('satRange').value;
+        state.filters.blur = document.getElementById('blurRange').value;
+        document.getElementById('brightVal').textContent = state.filters.brightness + '%';
+        document.getElementById('contrastVal').textContent = state.filters.contrast + '%';
+        document.getElementById('satVal').textContent = state.filters.saturate + '%';
+        document.getElementById('blurVal').textContent = state.filters.blur + 'px';
+        renderFrame();
+      });
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      document.getElementById('brightRange').value = 100;
+      document.getElementById('contrastRange').value = 100;
+      document.getElementById('satRange').value = 100;
+      document.getElementById('blurRange').value = 0;
+      document.getElementById('brightRange').dispatchEvent(new Event('input'));
+    });
+
+    // التشغيل والتنقل الزمني
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    playPauseBtn.addEventListener('click', () => {
+      if (state.clips.length === 0) return;
+      state.isPlaying = !state.isPlaying;
+      playPauseBtn.textContent = state.isPlaying ? '⏸' : '▶';
+      if (state.isPlaying) {
+        if (state.currentTime >= state.totalDuration) seekTo(0);
+        state.lastFrameTime = performance.now();
+        if (state.extAudio) {
+          state.extAudio.element.currentTime = state.currentTime;
+          state.extAudio.element.play().catch(() => {});
+        }
+        requestAnimationFrame(playbackLoop);
+      } else {
+        pauseAllMedia();
+      }
+    });
+
+    document.getElementById('muteVideoBtn').addEventListener('click', (e) => {
+      state.videoMuted = !state.videoMuted;
+      e.target.textContent = state.videoMuted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('timelineScrubber').addEventListener('input', (e) => {
+      state.isPlaying = false;
+      playPauseBtn.textContent = '▶';
+      pauseAllMedia();
+      seekTo(parseFloat(e.target.value));
+    });
+
+    function pauseAllMedia() {
+      state.clips.forEach(c => { if (c.type === 'video') c.element.pause(); });
+      if (state.extAudio) state.extAudio.element.pause();
+    }
+
+    function seekTo(time) {
+      state.currentTime = Math.max(0, Math.min(time, state.totalDuration));
+      document.getElementById('timelineScrubber').value = state.currentTime;
+      updateTimeReadout();
+      const active = getActiveClip(state.currentTime);
+      state.clips.forEach(c => {
+        if (c.type === 'video' && c !== active) c.element.pause();
+      });
+      if (active && active.type === 'video') {
+        const targetVideoTime = active.trimStart + (state.currentTime - active.timelineStart) * active.speed;
+        active.element.currentTime = targetVideoTime;
+      }
+      renderFrame();
+    }
+
+    function getActiveClip(t) {
+      return state.clips.find(c => t >= c.timelineStart && t <= c.timelineStart + c.effectiveDuration) || state.clips[state.clips.length - 1];
+    }
+
+    function playbackLoop(now) {
+      if (!state.isPlaying) return;
+      const dt = (now - state.lastFrameTime) / 1000;
+      state.lastFrameTime = now;
+      state.currentTime += dt;
+
+      if (state.currentTime >= state.totalDuration) {
+        state.currentTime = state.totalDuration;
+        state.isPlaying = false;
+        playPauseBtn.textContent = '▶';
+        pauseAllMedia();
+        renderFrame();
+        updateTimeReadout();
+        return;
+      }
+
+      document.getElementById('timelineScrubber').value = state.currentTime;
+      updateTimeReadout();
+
+      const active = getActiveClip(state.currentTime);
+      state.clips.forEach(c => {
+        if (c.type === 'video' && c !== active) c.element.pause();
+      });
+
+      if (active && active.type === 'video') {
+        const vid = active.element;
+        vid.playbackRate = active.speed;
+        vid.muted = state.videoMuted;
+        vid.volume = active.volume;
+        const expectedTime = active.trimStart + (state.currentTime - active.timelineStart) * active.speed;
+        if (Math.abs(vid.currentTime - expectedTime) > 0.25) {
+          vid.currentTime = expectedTime;
+        }
+        if (vid.paused) vid.play().catch(() => {});
+      }
+
+      renderFrame();
+      requestAnimationFrame(playbackLoop);
+    }
+
+    function updateTimeReadout() {
+      document.getElementById('timeDisplay').textContent = `${formatTime(state.currentTime)} / ${formatTime(state.totalDuration)}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // رسم الإطار على الكانفاس
+    function renderFrame() {
+      ctx.save();
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const active = getActiveClip(state.currentTime);
+      if (active) {
+        ctx.filter = `brightness(${state.filters.brightness}%) contrast(${state.filters.contrast}%) saturate(${state.filters.saturate}%) blur(${state.filters.blur}px)`;
+        const el = active.element;
+        const sw = active.type === 'video' ? el.videoWidth : el.naturalWidth;
+        const sh = active.type === 'video' ? el.videoHeight : el.naturalHeight;
+
+        if (sw && sh) {
+          ctx.save();
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate((active.rotate * Math.PI) / 180);
+          if (active.flipH) ctx.scale(-1, 1);
+
+          const isRotated = active.rotate % 180 !== 0;
+          const targetW = isRotated ? canvas.height : canvas.width;
+          const targetH = isRotated ? canvas.width : canvas.height;
+          const scale = Math.min(targetW / sw, targetH / sh);
+          const dw = sw * scale;
+          const dh = sh * scale;
+
+          ctx.drawImage(el, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        }
+      }
+
+      ctx.filter = 'none';
+
+      // رسم الستيكرات والنصوص
+      state.overlays.forEach(ov => {
+        if (state.currentTime >= ov.start && state.currentTime <= ov.end) {
+          if (ov.type === 'sticker' && ov.img) {
+            const w = ov.img.naturalWidth * ov.scale;
+            const h = ov.img.naturalHeight * ov.scale;
+            ctx.drawImage(ov.img, ov.x - w / 2, ov.y - h / 2, w, h);
+          } else if (ov.type === 'text') {
+            ctx.font = `bold ${ov.size}px "${ov.font}", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const metrics = ctx.measureText(ov.text);
+            const padX = 22, padY = 14;
+            const boxW = metrics.width + padX * 2;
+            const boxH = ov.size + padY * 2;
+
+            if (ov.bg && ov.bg !== 'transparent') {
+              ctx.fillStyle = ov.bg;
+              ctx.beginPath();
+              ctx.roundRect(ov.x - boxW / 2, ov.y - boxH / 2, boxW, boxH, 14);
+              ctx.fill();
+            }
+            ctx.fillStyle = ov.color;
+            ctx.fillText(ov.text, ov.x, ov.y);
+          }
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // التصدير المباشر إلى الجهاز
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      if (state.clips.length === 0) return;
+      state.isPlaying = false;
+      pauseAllMedia();
+
+      const modal = document.getElementById('exportModal');
+      const progress = document.getElementById('exportProgress');
+      modal.classList.add('show');
+      progress.style.width = '0%';
+
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 });
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `montage_${Date.now()}.${mimeType === 'video/mp4' ? 'mp4' : 'webm'}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        modal.classList.remove('show');
+      };
+
+      seekTo(0);
+      recorder.start();
+      state.isPlaying = true;
+      state.lastFrameTime = performance.now();
+
+      const exportTick = (now) => {
+        if (!state.isPlaying) {
+          recorder.stop();
+          return;
+        }
+        playbackLoop(now);
+        const pct = Math.min(100, (state.currentTime / state.totalDuration) * 100);
+        progress.style.width = pct + '%';
+        if (state.isPlaying) requestAnimationFrame(exportTick);
+        else recorder.stop();
+      };
+      requestAnimationFrame(exportTick);
+    });
+  </script>
+</body>
+</html>
